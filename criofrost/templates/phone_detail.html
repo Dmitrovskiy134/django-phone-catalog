@@ -1,0 +1,236 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ phone.name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2.2em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .back-link {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            color: #666;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .back-link:hover {
+            background: #e9ecef;
+            transform: translateX(-5px);
+        }
+        
+        .phone-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .image-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+        }
+        
+        .info {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+        }
+        
+        .info p {
+            margin: 15px 0;
+            font-size: 1.1em;
+            color: #555;
+        }
+        
+        .price {
+            font-size: 2em !important;
+            color: #28a745 !important;
+            font-weight: bold;
+        }
+        
+        .label {
+            font-weight: bold;
+            color: #333;
+            display: inline-block;
+            width: 120px;
+        }
+        
+        .lte-yes {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .lte-no {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .specs {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .specs h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .specs table {
+            width: 100%;
+        }
+        
+        .specs td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .specs td:first-child {
+            font-weight: bold;
+            color: #666;
+            width: 40%;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .nav-link {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .nav-link.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        
+        @media (max-width: 768px) {
+            .phone-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ phone.name }}</h1>
+            <a href="{% url 'catalog' %}" class="back-link">← Назад в каталог</a>
+        </div>
+        
+        <div class="phone-content">
+            <div class="image-container">
+                <img src="{{ phone.image }}" alt="{{ phone.name }}" onerror="this.src='https://via.placeholder.com/400x300?text=No+Image'">
+            </div>
+            
+            <div class="info">
+                <p class="price">💰 {{ phone.price }} ₽</p>
+                
+                <div class="specs">
+                    <h3>Характеристики</h3>
+                    <table>
+                        <tr>
+                            <td>Дата выхода:</td>
+                            <td>{{ phone.release_date|date:"d.m.Y" }}</td>
+                        </tr>
+                        <tr>
+                            <td>Наличие LTE:</td>
+                            <td class="{% if phone.lte_exists %}lte-yes{% else %}lte-no{% endif %}">
+                                {% if phone.lte_exists %}Есть{% else %}Нет{% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>ID в базе:</td>
+                            <td>{{ phone.id }}</td>
+                        </tr>
+                        <tr>
+                            <td>Slug:</td>
+                            <td><code>{{ phone.slug }}</code></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            {% if previous_phone %}
+                <a href="{% url 'phone_detail' previous_phone.slug %}" class="nav-link">← {{ previous_phone.name|truncatechars:20 }}</a>
+            {% else %}
+                <span class="nav-link disabled">← Первый телефон</span>
+            {% endif %}
+            
+            {% if next_phone %}
+                <a href="{% url 'phone_detail' next_phone.slug %}" class="nav-link">{{ next_phone.name|truncatechars:20 }} →</a>
+            {% else %}
+                <span class="nav-link disabled">Последний телефон →</span>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

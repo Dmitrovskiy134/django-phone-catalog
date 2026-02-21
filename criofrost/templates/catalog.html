@@ -1,0 +1,238 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Каталог телефонов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h1 span {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.5em;
+            margin-left: 10px;
+        }
+        
+        .sort-menu {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .sort-menu a {
+            padding: 10px 20px;
+            text-decoration: none;
+            color: #666;
+            border-radius: 25px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .sort-menu a:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .sort-menu a.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stats {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .phones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .phone-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border: 1px solid #eee;
+        }
+        
+        .phone-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+        
+        .phone-card a {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            padding: 20px;
+        }
+        
+        .image-container {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .phone-card img {
+            max-width: 100%;
+            max-height: 180px;
+            object-fit: contain;
+        }
+        
+        .phone-card h2 {
+            font-size: 1.3em;
+            color: #333;
+            margin: 15px 0 10px;
+            text-align: center;
+        }
+        
+        .price {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #28a745;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        .details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .date {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .lte {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .lte-yes {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .lte-no {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .empty {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        .empty h2 {
+            margin-bottom: 20px;
+        }
+        
+        .empty p {
+            margin-bottom: 10px;
+        }
+        
+        .empty code {
+            background: #f8f9fa;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Каталог телефонов <span>{{ total_phones }} шт.</span></h1>
+        
+        <div class="sort-menu">
+            <a href="?sort=name" {% if current_sort == 'name' %}class="active"{% endif %}>📝 По названию</a>
+            <a href="?sort=min_price" {% if current_sort == 'min_price' %}class="active"{% endif %}>💰 Сначала дешевые</a>
+            <a href="?sort=max_price" {% if current_sort == 'max_price' %}class="active"{% endif %}>💎 Сначала дорогие</a>
+            <a href="?" {% if not current_sort %}class="active"{% endif %}>🔄 Сбросить</a>
+        </div>
+        
+        <div class="stats">
+            Текущая сортировка: <strong>{{ sort_desc }}</strong>
+        </div>
+        
+        {% if phones %}
+            <div class="phones-grid">
+                {% for phone in phones %}
+                    <div class="phone-card">
+                        <a href="{% url 'phone_detail' phone.slug %}">
+                            <div class="image-container">
+                                <img src="{{ phone.image }}" alt="{{ phone.name }}" onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'">
+                            </div>
+                            <h2>{{ phone.name }}</h2>
+                            <div class="price">💰 {{ phone.price }} ₽</div>
+                            <div class="details">
+                                <span class="date">📅 {{ phone.release_date|date:"d.m.Y" }}</span>
+                                <span class="lte {% if phone.lte_exists %}lte-yes{% else %}lte-no{% endif %}">
+                                    📶 {% if phone.lte_exists %}LTE{% else %}3G{% endif %}
+                                </span>
+                            </div>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty">
+                <h2>😕 Телефоны не найдены</h2>
+                <p>Загрузите телефоны из CSV файла:</p>
+                <p><code>python manage.py import_phones</code></p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
